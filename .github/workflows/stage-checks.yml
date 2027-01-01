@@ -117,6 +117,8 @@ jobs:
           load: true
           push: false
           tags: ${{ env.CI_EMTF_IMAGE }}
+          build-args: |
+            SYSTEM_PACKAGES_REFRESH=${{ steps.system-packages-refresh.outputs.date }}
           cache-from: |
             type=gha,scope=emtf-checks
             type=gha,scope=emtf

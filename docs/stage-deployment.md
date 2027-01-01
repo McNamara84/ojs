@@ -172,7 +172,7 @@ Zusätzlich die Volumes `ojs-files`, `ojs-public` und `ojs-config` sichern.
 
 ## Sicherheitsbefunde (`.trivyignore`)
 
-Der Build aktualisiert Debian-Pakete mit `apt-get upgrade`. Der Tageswert von `SYSTEM_PACKAGES_REFRESH` sorgt dafür, dass neue Paketstände in den Build einfließen.
+Der Build aktualisiert die Systempakete: Debian-Pakete im OJS-Image mit `apt-get upgrade`, Alpine-Pakete im EMTF-Image mit `apk upgrade`. Der Tageswert von `SYSTEM_PACKAGES_REFRESH` sorgt dafür, dass neue Paketstände in den Build einfließen.
 
 Für OJS 3.5.0-5 aktualisiert `docker/ojs/security/update-dependencies.sh` die betroffenen Composer-Pakete im Kern und in der separaten PayPal-Installation. TinyMCE wird sowohl direkt vom PHP-Plugin als auch im JavaScript-Bundle der Vue-Oberfläche geladen. `rebuild-editor.sh` baut dieses Bundle mit derselben Editorversion und den Quellen des PKP-Releases. Der Browser-Test in den Stage Checks prüft beide Einstiegspunkte einschließlich der OJS-Editorplugins.
 
