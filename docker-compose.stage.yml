@@ -17,7 +17,7 @@
 
 services:
   ojs-app:
-    image: "${OJS_STAGE_APP_IMAGE:-ghcr.io/mcnamara84/ojs-app@sha256:85cbba8a4c42c88ba83c8626ac59742b44ec713336354646fb3b41d0dff66b96}"
+    image: "${OJS_STAGE_APP_IMAGE:-ghcr.io/mcnamara84/ojs-app@sha256:20c2a1d4fd76fa024084e079cb3ec340cdcf684778247e3c162f2f7a81f2a2b7}"
     pull_policy: always
     container_name: ojs-stage-app
     restart: unless-stopped
@@ -65,7 +65,7 @@ services:
       - "traefik.docker.network=traefik"
 
   ojs-queue:
-    image: "${OJS_STAGE_APP_IMAGE:-ghcr.io/mcnamara84/ojs-app@sha256:85cbba8a4c42c88ba83c8626ac59742b44ec713336354646fb3b41d0dff66b96}"
+    image: "${OJS_STAGE_APP_IMAGE:-ghcr.io/mcnamara84/ojs-app@sha256:20c2a1d4fd76fa024084e079cb3ec340cdcf684778247e3c162f2f7a81f2a2b7}"
     pull_policy: always
     container_name: ojs-stage-queue
     restart: unless-stopped
@@ -84,7 +84,7 @@ services:
         condition: service_healthy
 
   ojs-scheduler:
-    image: "${OJS_STAGE_APP_IMAGE:-ghcr.io/mcnamara84/ojs-app@sha256:85cbba8a4c42c88ba83c8626ac59742b44ec713336354646fb3b41d0dff66b96}"
+    image: "${OJS_STAGE_APP_IMAGE:-ghcr.io/mcnamara84/ojs-app@sha256:20c2a1d4fd76fa024084e079cb3ec340cdcf684778247e3c162f2f7a81f2a2b7}"
     pull_policy: always
     container_name: ojs-stage-scheduler
     restart: unless-stopped
@@ -105,7 +105,7 @@ services:
   # Statische EMTF-Sammlung, Uebergangsloesung bis zur Uebernahme in OJS.
   # Auf Stage unter https://ojs.rz-vm182.gfz.de/emtf/ zur Vorabpruefung.
   ojs-emtf:
-    image: "${OJS_STAGE_EMTF_IMAGE:-ghcr.io/mcnamara84/ojs-emtf@sha256:821004531ab67279bb95e454168af0fc50edea7351638c6e46dd38a8623d8eb3}"
+    image: "${OJS_STAGE_EMTF_IMAGE:-ghcr.io/mcnamara84/ojs-emtf@sha256:54a12eabb7bc9376b0b3f43b43950f7bdbabef74e93f8e76cd7d0b5764e2361f}"
     pull_policy: always
     container_name: ojs-stage-emtf
     restart: unless-stopped

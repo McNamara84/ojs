@@ -16,26 +16,20 @@ Die Umgebung ist eigenständig: Sie hat ein eigenes Netzwerk und keinen Reverse-
 
 ## Erstes Setup
 
-Voraussetzung: Docker Desktop (WSL2) läuft.
+Voraussetzung: Docker Engine mit Compose läuft in WSL2. Das Repo liegt im Linux-Dateisystem, z. B. unter `~/src/ojs`, nicht unter `/mnt/…`. Alle Befehle werden in der WSL-Shell im Repo-Verzeichnis ausgeführt.
 
-```powershell
-.\scripts\setup-dev.ps1 -Start
+```bash
+bash scripts/setup-dev.sh --start
 ```
 
 Das Skript ist idempotent und erledigt Folgendes:
 
 1. Es erzeugt `.env` mit zufälligen DB-Passwörtern.
 2. Es baut das Image.
-3. Es erzeugt `docker/ojs/config.inc.php` aus dem Template des Images (DB, Mailpit-SMTP, `base_url`, Debug-Ausgabe).
+3. Es erzeugt `docker/ojs/config.inc.php` aus dem Template des Images (DB, Mailpit-SMTP, `base_url`, Debug-Ausgabe). Die Datei gehört danach `www-data`, damit der Web-Installer sie schreiben kann. Über deine Gruppe kannst du sie weiter bearbeiten.
 4. Es startet den Stack.
 
 Bereits vorhandene `.env`- oder `config.inc.php`-Dateien werden nicht überschrieben.
-
-Falls das Skript wegen der Execution Policy blockiert wird:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\setup-dev.ps1 -Start
-```
 
 ### Web-Installer (einmalig)
 
@@ -54,15 +48,15 @@ Der Installer schreibt `installed = On` und den `app_key` nach `docker/ojs/confi
 
 ## Alltag
 
-```powershell
+```bash
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-```powershell
+```bash
 docker compose -f docker-compose.dev.yml logs -f ojs-app
 ```
 
-```powershell
+```bash
 docker compose -f docker-compose.dev.yml down
 ```
 
@@ -71,18 +65,18 @@ docker compose -f docker-compose.dev.yml down
 - **Jobs und geplante Aufgaben:** In `config.inc.php` sind `[queues] job_runner = On` und `[schedule] task_runner = On` aktiv (OJS-Standard). Beide Runner laufen am Ende von Web-Requests, der Task-Runner höchstens alle 60 Sekunden. Geplante Aufgaben laufen also nur, solange jemand OJS aufruft. Für die lokale Entwicklung reicht das.
   - Einen Lauf erzwingen:
 
-    ```powershell
+    ```bash
     docker compose -f docker-compose.dev.yml exec ojs-app php lib/pkp/tools/scheduler.php run
     ```
 
   - Jobs aus der Warteschlange abarbeiten:
 
-    ```powershell
+    ```bash
     docker compose -f docker-compose.dev.yml exec ojs-app php lib/pkp/tools/jobs.php work --stop-when-empty
     ```
 - **Shell im Container:**
 
-  ```powershell
+  ```bash
   docker compose -f docker-compose.dev.yml exec ojs-app bash
   ```
 
@@ -90,20 +84,19 @@ docker compose -f docker-compose.dev.yml down
 
 1. Die Host-Kopie des Codes für das Path-Mapping erzeugen, einmalig und nach jedem OJS-Update:
 
-   ```powershell
-   .\scripts\setup-dev.ps1 -SyncSource
+   ```bash
+   bash scripts/setup-dev.sh --sync-source
    ```
 
    `ojs-src/` ist eine **reine Referenzkopie**. Änderungen dort wirken nicht im Container.
 2. In `.env` den Wert `XDEBUG_MODE=debug` setzen und den Container neu erstellen:
 
-   ```powershell
+   ```bash
    docker compose -f docker-compose.dev.yml up -d ojs-app
    ```
 
-3. In VS Code „Xdebug: OJS (Docker)“ starten (siehe `.vscode/launch.json`, benötigt die Erweiterung *PHP Debug*).
+3. In VS Code „Xdebug: OJS (Docker)“ starten (siehe `.vscode/launch.json`, benötigt die Erweiterung *PHP Debug*). Das Repo dafür mit `code .` aus der WSL-Shell öffnen und die Erweiterung in WSL installieren, denn Xdebug verbindet sich mit Port 9003 in WSL.
    - **PhpStorm:** Unter Settings → PHP → Servers einen Server `localhost`, Port `8081` anlegen, Path-Mapping `ojs-src` → `/var/www/html` eintragen und auf Port 9003 lauschen.
-   - **Firewall:** Beim ersten Debuggen fragt die Windows-Firewall eventuell nach, ob die IDE eingehende Verbindungen annehmen darf. Das muss erlaubt werden.
 4. Nach dem Debuggen `XDEBUG_MODE=off` setzen, denn Xdebug bremst spürbar.
 
 ### Eigene Plugins entwickeln
@@ -122,43 +115,43 @@ Danach `docker compose -f docker-compose.dev.yml up -d ojs-app` ausführen.
   1. `OJS_IMAGE_TAG` in `.env` anpassen (verfügbare Tags: https://hub.docker.com/r/pkpofficial/ojs/tags). Für den PR auch den Standardwert in `docker/ojs/Dockerfile` und `.env.example` anheben. Stage baut mit dem Wert aus dem Dockerfile (siehe [docs/stage-deployment.md](docs/stage-deployment.md#ojs-version-aktualisieren)).
   2. Neu bauen und starten:
 
-     ```powershell
+     ```bash
      docker compose -f docker-compose.dev.yml up -d --build
      ```
 
   3. Die Datenbank migrieren:
 
-     ```powershell
+     ```bash
      docker compose -f docker-compose.dev.yml exec ojs-app php tools/upgrade.php upgrade
      ```
 
-  4. Danach `.\scripts\setup-dev.ps1 -SyncSource` ausführen.
+  4. Danach `bash scripts/setup-dev.sh --sync-source` ausführen.
 - **Mailpit- und MariaDB-Patches:**
 
-  ```powershell
+  ```bash
   docker compose -f docker-compose.dev.yml pull ojs-mailpit ojs-db
   ```
 
   Danach `up -d` ausführen.
 - **DB-Backup:**
 
-  Der Dump wird im Container in eine Datei geschrieben und dann herauskopiert. So stören weder ein Pseudo-TTY noch die Umkodierung bei der PowerShell-Umleitung (`>`).
+  Der Dump wird im Container in eine Datei geschrieben und dann herauskopiert. So stört kein Pseudo-TTY.
 
-  ```powershell
+  ```bash
   docker compose -f docker-compose.dev.yml exec -T ojs-db sh -c 'mariadb-dump -u root -p"$MARIADB_ROOT_PASSWORD" --result-file=/tmp/backup.sql "$MARIADB_DATABASE"'
   ```
 
-  ```powershell
+  ```bash
   docker compose -f docker-compose.dev.yml cp ojs-db:/tmp/backup.sql ./backup.sql
   ```
 
 - **Kompletter Reset** (löscht DB, Uploads und Konfiguration):
 
-  ```powershell
+  ```bash
   docker compose -f docker-compose.dev.yml down -v
   ```
 
-  Danach `docker/ojs/config.inc.php` löschen und `.\scripts\setup-dev.ps1 -Start` ausführen.
+  Danach `docker/ojs/config.inc.php` löschen und `bash scripts/setup-dev.sh --start` ausführen.
 
 ## Ports ändern
 
@@ -191,5 +184,5 @@ Das Startskript des offiziellen Images (`pkp-pre-start`) versucht, Konfiguration
 | `.github/workflows/` | `stage-checks.yml` (Gate), `publish-stage-images.yml` (Stage), `production-release-signal.yml` und `promote-production-release.yml` (Produktion) |
 | `.trivyignore` | bewusst akzeptierte Sicherheitsbefunde mit Ablaufdatum |
 | `docker/ojs/config.inc.php` | OJS-Konfiguration (generiert, gitignored, enthält Secrets) |
-| `scripts/setup-dev.ps1` | Setup, Code-Sync |
+| `scripts/setup-dev.sh` | Setup, Code-Sync |
 | `.vscode/launch.json` | Xdebug-Konfiguration für VS Code |

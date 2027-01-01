@@ -12,7 +12,13 @@
 # Die Inhalte verlinken untereinander ausschliesslich relativ, deshalb ist ausser
 # der Ablage im Unterverzeichnis nichts anzupassen.
 # =============================================================================
-FROM nginx:1.31.10-alpine-slim@sha256:c293b28729906d97fa5302fce3bd79bd27a3ea9a5d9604e21c6ff0ebf14549fc
+FROM nginx:1.31.11-alpine-slim@sha256:16e1ee2677b0d3bd86f318c5d92e53e77fd84ee60a51313f712b805367059865
+
+# Wie im OJS-Image: Korrekturen aus dem Alpine-Repository einspielen, die im gepinnten
+# Basis-Image noch fehlen. Der taeglich wechselnde Wert aus der CI invalidiert den Cache.
+ARG SYSTEM_PACKAGES_REFRESH=unset
+RUN echo "System packages refresh: ${SYSTEM_PACKAGES_REFRESH}" && \
+    apk upgrade --no-cache
 
 COPY docker/emtf/emtf.conf /etc/nginx/conf.d/default.conf
 COPY emtf/ /usr/share/nginx/html/emtf/

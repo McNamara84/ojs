@@ -5,7 +5,7 @@
 # OJS:     http://localhost:8081   (OJS_HTTP_PORT)
 # Mailpit: http://localhost:8025   (MAILPIT_HTTP_PORT)
 #
-# Erstes Setup: scripts/setup-dev.ps1 (erzeugt .env und config.inc.php)
+# Erstes Setup: scripts/setup-dev.sh (erzeugt .env und config.inc.php)
 # =============================================================================
 
 name: ${COMPOSE_PROJECT_NAME:-ojs}
